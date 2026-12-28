@@ -9,11 +9,21 @@ Aplicativo Android minimalista em WebView embutido para acessar `https://antigra
 - **Compatibilidade:** Android 7.0+ (`minSdkVersion: 24`, `targetSdkVersion: 33`)
 - **Recursos:** JavaScript, DOM Storage, cookies persistentes, upload de arquivos (`onShowFileChooser`), navegação pelo botão Voltar e ícone adaptativo oficial em fundo escuro (`#121317`).
 
-## Arquivos incluídos
+## Estrutura
 - `Antigravity.apk` — APK assinado pronto para instalar no Android.
-- `Antigravity_CodigoFonte.zip` — Projeto completo (`src/`, `res/`, `stubs/`, `remote_fullcolor.png`, `build.sh` e `README.md`).
-- `MainActivity.java` — Código principal da Activity com WebView configurada.
 - `AndroidManifest.xml` — Permissões, configurações da Activity e ícone adaptativo.
-- `build.sh` — Script de compilação via CLI (`javac` + `D8` + `aapt` + `zipalign` + `apksigner`).
+- `src/com/antigravity/remoteweb/MainActivity.java` — Código-fonte principal da WebView.
+- `res/` — Recursos (nome do app, cor de fundo e ícones adaptativo/legado).
+- `stubs/` — Stubs mínimos da API Android para compilação leve sem Android Studio.
+- `remote_fullcolor.png` — Logo oficial em alta resolução (540x540).
+- `build.sh` — Script de compilação completo via CLI (`javac` + `D8` + `aapt` + `zipalign` + `apksigner`).
 
-> Nota de segurança: o arquivo `release.keystore` não está incluído neste repositório público; defina `KEYSTORE`, `KEY_ALIAS` e `KEYSTORE_PASS` ou deixe o `build.sh` gerar uma nova chave local.
+## Build
+
+O arquivo `release.keystore` não está incluído neste repositório público. Para assinar o APK, coloque sua keystore localmente (ela está no `.gitignore`) e defina a senha por variável de ambiente:
+
+```sh
+KEYSTORE_PASS='sua-senha' bash build.sh
+```
+
+Opcionalmente, defina `KEYSTORE` (padrão: `release.keystore`) e `KEY_ALIAS` (padrão: `antigravity`).

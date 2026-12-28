@@ -1,0 +1,5 @@
+release.keystore
+*.keystore
+*.jks
+build/
+r8.jar
