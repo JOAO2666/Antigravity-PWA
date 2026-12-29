@@ -1,6 +1,7 @@
 package com.antigravity.remoteweb;
 
 import android.app.Activity;
+import android.content.ClipData;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
@@ -12,6 +13,8 @@ import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import java.util.ArrayList;
+import java.util.List;
 
 public class MainActivity extends Activity {
     private static final String TARGET_URL = "https://antigravity.google.com/remote";
@@ -83,12 +86,49 @@ public class MainActivity extends Activity {
                     filePathCallback.onReceiveValue(null);
                 }
                 filePathCallback = callback;
+
                 try {
-                    Intent intent = fileChooserParams.createIntent();
-                    startActivityForResult(intent, FILE_CHOOSER_REQUEST_CODE);
+                    Intent intent = new Intent(Intent.ACTION_GET_CONTENT);
+                    intent.addCategory(Intent.CATEGORY_OPENABLE);
+                    intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+
+                    List<String> validMimes = new ArrayList<String>();
+                    if (fileChooserParams != null) {
+                        String[] acceptTypes = fileChooserParams.getAcceptTypes();
+                        if (acceptTypes != null) {
+                            for (String raw : acceptTypes) {
+                                if (raw == null) continue;
+                                String[] parts = raw.split(",");
+                                for (String p : parts) {
+                                    String trimmed = p.trim();
+                                    if (trimmed.contains("/")) {
+                                        validMimes.add(trimmed);
+                                    }
+                                }
+                            }
+                        }
+                        if (fileChooserParams.getMode() == FileChooserParams.MODE_OPEN_MULTIPLE) {
+                            intent.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true);
+                        }
+                    }
+
+                    if (validMimes.size() == 1) {
+                        intent.setType(validMimes.get(0));
+                    } else if (validMimes.size() > 1) {
+                        intent.setType("*/*");
+                        intent.putExtra(Intent.EXTRA_MIME_TYPES, validMimes.toArray(new String[0]));
+                    } else {
+                        intent.setType("*/*");
+                    }
+
+                    Intent chooser = Intent.createChooser(intent, "Selecionar arquivo");
+                    startActivityForResult(chooser, FILE_CHOOSER_REQUEST_CODE);
                     return true;
                 } catch (Exception e) {
-                    filePathCallback = null;
+                    if (filePathCallback != null) {
+                        filePathCallback.onReceiveValue(null);
+                        filePathCallback = null;
+                    }
                     return false;
                 }
             }
@@ -102,7 +142,26 @@ public class MainActivity extends Activity {
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
         if (requestCode == FILE_CHOOSER_REQUEST_CODE && filePathCallback != null) {
-            Uri[] results = WebChromeClient.FileChooserParams.parseResult(resultCode, data);
+            Uri[] results = null;
+            if (resultCode == Activity.RESULT_OK && data != null) {
+                ClipData clipData = data.getClipData();
+                if (clipData != null && clipData.getItemCount() > 0) {
+                    List<Uri> uris = new ArrayList<Uri>();
+                    for (int i = 0; i < clipData.getItemCount(); i++) {
+                        ClipData.Item item = clipData.getItemAt(i);
+                        if (item != null && item.getUri() != null) {
+                            uris.add(item.getUri());
+                        }
+                    }
+                    if (!uris.isEmpty()) {
+                        results = uris.toArray(new Uri[0]);
+                    }
+                } else if (data.getData() != null) {
+                    results = new Uri[] { data.getData() };
+                } else {
+                    results = WebChromeClient.FileChooserParams.parseResult(resultCode, data);
+                }
+            }
             filePathCallback.onReceiveValue(results);
             filePathCallback = null;
         }

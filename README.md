@@ -5,9 +5,13 @@ Aplicativo Android minimalista em WebView embutido para acessar `https://antigra
 ## Especificações
 - **Nome:** Antigravity
 - **Pacote:** `com.antigravity.remoteweb`
-- **Versão:** `1.3` (`versionCode: 4`)
+- **Versão:** `1.4` (`versionCode: 5`)
 - **Compatibilidade:** Android 7.0+ (`minSdkVersion: 24`, `targetSdkVersion: 33`)
-- **Recursos:** JavaScript, DOM Storage, cookies persistentes, upload de arquivos (`onShowFileChooser`), navegação pelo botão Voltar e ícone adaptativo oficial em fundo escuro (`#121317`).
+- **Recursos:** JavaScript, DOM Storage, cookies persistentes, upload de imagens/arquivos com suporte a `ClipData` e múltiplos arquivos (`onShowFileChooser`), navegação pelo botão Voltar e ícone adaptativo oficial em fundo escuro (`#121317`).
+
+## Histórico
+- **v1.4 (`versionCode: 5`):** Corrigido o envio de imagens/arquivos na Galeria do Android/Samsung lendo `ClipData` além de `Intent.getData()`, com `EXTRA_ALLOW_MULTIPLE`, `FLAG_GRANT_READ_URI_PERMISSION` e normalização de tipos MIME.
+- **v1.3 (`versionCode: 4`):** Ícone adaptativo oficial em fundo escuro (`#121317`) e nome **Antigravity**.
 
 ## Estrutura
 - `Antigravity.apk` — APK assinado pronto para instalar no Android.

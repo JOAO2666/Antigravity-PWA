@@ -6,6 +6,9 @@ public class WebChromeClient {
         return false;
     }
     public static abstract class FileChooserParams {
+        public static final int MODE_OPEN_MULTIPLE = 1;
+        public abstract int getMode();
+        public abstract String[] getAcceptTypes();
         public abstract Intent createIntent();
         public static Uri[] parseResult(int resultCode, Intent data) { return null; }
     }
